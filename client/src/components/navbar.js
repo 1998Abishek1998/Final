@@ -18,7 +18,7 @@ const Navbar = () => {
         <div className="container">
           <h2 className="log">
             <Link to='/user'>
-              { singleCompany ? `${singleCompany.CompanyName}` : ' WinkleMedia'}
+              { singleCompany ? `${singleCompany.CompanyName}` : 'WinkleMedia'}
             </Link>
           </h2>
           <Searchbar/>

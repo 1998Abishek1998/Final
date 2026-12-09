@@ -91,7 +91,7 @@ const companyApprove = async(req,res) =>{
           const {CompanyName, Email} = company
 
         const output = `
-            <h5>Welcome to Winkle Media ${CompanyName}</h5>
+            <h5>Welcome to WinkleMedia, ${CompanyName}</h5>
             <span>You have sucessfully registered in our system. Click the route for further process <a href='${req.headers.referer}/owner/register/${req.params.Id}'>Register Owner</a></span>
         `
         const transporter = nodemailer.createTransport({
@@ -104,9 +104,9 @@ const companyApprove = async(req,res) =>{
         
           // send mail with defined transport object
           let info = transporter.sendMail({
-            from: `WinkleMedia ${process.env.EMAIL_HOST_USER}`, // sender address
+            from: `"WinkleMedia" <${process.env.EMAIL_HOST_USER}>`, // sender address
             to: `${Email}`, // list of receivers
-            subject: "Node Test ✔", // Subject line
+            subject: "Your company is approved on WinkleMedia",
             text: '', // plain text body
             html: output, // html body
           },function(error, info){
@@ -186,7 +186,7 @@ const companyReject = async(req,res) =>{
           const {CompanyName, Email} = company
 
       const output = `
-          <h5>Sorry your company was rejected from Winkle Media ${CompanyName}</h5>
+          <h5>Sorry ${CompanyName}, your company was not approved for WinkleMedia</h5>
           <span>Thank you for applying</span>
       `
       const transporter = nodemailer.createTransport({
@@ -199,9 +199,9 @@ const companyReject = async(req,res) =>{
       
         // send mail with defined transport object
         let info = transporter.sendMail({
-          from: `WinkleMedia ${process.env.EMAIL_HOST_USER}`, // sender address
+          from: `"WinkleMedia" <${process.env.EMAIL_HOST_USER}>`, // sender address
           to: `${Email}`, // list of receivers
-          subject: "Node Test ✔", // Subject line
+          subject: "Your WinkleMedia company application",
           text: '', // plain text body
           html: output, // html body
         },function(error, info){
@@ -314,9 +314,9 @@ const addCompanyEmployee = async(req, res) => {
 
   // send mail with defined transport object
     let info = transporter.sendMail({
-      from: `WinkleMedia ${process.env.EMAIL_HOST_USER}`, // sender address
+      from: `"WinkleMedia" <${process.env.EMAIL_HOST_USER}>`, // sender address
       to: `${email}`, // list of receivers
-      subject: "Node Test ✔", // Subject line
+      subject: "Your WinkleMedia account is ready",
       text: '', // plain text body
       html: output, // html body
     },function(error, info){

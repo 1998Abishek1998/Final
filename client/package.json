@@ -1,5 +1,5 @@
 {
-  "name": "winkle-media-client",
+  "name": "winklemedia-client",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
@@ -57,6 +57,6 @@
   "devDependencies": {
     "@types/simple-peer": "^9.11.4"
   },
-  "author": "1998Abishek1998",
+  "author": "Abishek Timsina (https://github.com/1998Abishek1998)",
   "license": "MIT"
 }

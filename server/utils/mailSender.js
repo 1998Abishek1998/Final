@@ -26,9 +26,9 @@ const sendMail = async(req, res) =>{
         
           // send mail with defined transport object
           let info = await transporter.sendMail({
-            from: `${name} 👻" ${process.env.EMAIL_HOST_USER}`, // sender address
+            from: `"WinkleMedia" <${process.env.EMAIL_HOST_USER}>`, // sender address
             to: `${email}`, // list of receivers
-            subject: "Node Test ✔", // Subject line
+            subject: "Message from WinkleMedia",
             text: '', // plain text body
             html: output, // html body
           },function(error, info){
