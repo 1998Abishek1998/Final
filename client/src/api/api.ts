@@ -19,7 +19,6 @@ api.interceptors.request.use(
 
         if (userDetails) {
             const token = JSON.parse(userDetails).token;
-            console.log(token);
             config.headers!["Authorization"] = `Bearer ${token}`;
         }
 

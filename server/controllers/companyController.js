@@ -246,10 +246,21 @@ const addCompanyEmployee = async(req, res) => {
       })  
     }
 
+    // An owner (role 2) may only add employees to their own company, under their own account.
+    if (req.user.role === 2) {
+      const ownsCompany = req.user.companyId.some((id) => id.toString() === companyId);
+      if (!ownsCompany || req.params.Id !== req.user.userId.toString()) {
+        return res.status(403).json({
+          status: 'failed',
+          message: 'You can only add employees to your own company'
+        })
+      }
+    }
+
     if(email && companyId){
       const emailVerified = await CompanyRegistered.findById(companyId)
     
-      if(!emailVerified && !emailVerified.IsActive){
+      if(!emailVerified || !emailVerified.IsActive){
         return res.status(404).json({
           status: 'Failed',
           message: 'The company is not registerd or verified yet'
@@ -262,6 +273,7 @@ const addCompanyEmployee = async(req, res) => {
       location,
       email,
       password,
+      role: 3, // employee; never taken from the request
       companyId
     });
 

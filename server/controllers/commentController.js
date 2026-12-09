@@ -27,26 +27,24 @@ const createComment = async (req, res) => {
   res.status(StatusCodes.OK).json({ newComment });
 };
 
+// Comment author or the owner of the post may delete a comment.
 const deleteComment = async (req, res) => {
   const cmt = await Comments.findOne({ _id: req.params.id });
-  console.log(req.params.id);
-  console.log(cmt.postId);
-  if (cmt) {
-   const post = await Post.findOneAndUpdate(
-      { _id: cmt.postId },
-      {
-        $pull: { commentsid: cmt._id },
-      },
-      { new: true }
-    );
-    console.log(post)
-
-    await Comments.findOneAndDelete({
-      _id: req.params.id,
-    });
-    res.status(StatusCodes.OK).json({ msg: "Deleted Comment!" });
+  if (!cmt) {
+    return res.status(StatusCodes.NOT_FOUND).json({ msg: "comment not found" });
   }
-  res.status(StatusCodes.NOT_FOUND).json({ msg: "comment not found" });
+
+  const post = await Post.findById(cmt.postId).select("userid");
+  const userId = req.user.userId.toString();
+  const isAuthor = cmt.commentedBy.toString() === userId;
+  const isPostOwner = post && post.userid.toString() === userId;
+  if (!isAuthor && !isPostOwner) {
+    return res.status(StatusCodes.FORBIDDEN).json({ msg: "Not authorized to delete this comment" });
+  }
+
+  await Post.findOneAndUpdate({ _id: cmt.postId }, { $pull: { commentsid: cmt._id } });
+  await Comments.findOneAndDelete({ _id: cmt._id });
+  res.status(StatusCodes.OK).json({ msg: "Deleted Comment!" });
 };
 
 const getComments = async (req, res) => {

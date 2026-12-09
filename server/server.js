@@ -1,4 +1,5 @@
 require("dotenv").config();
+require("express-async-errors"); // forward errors thrown in async handlers to errorHandlerMiddleware
 
 const express = require("express");
 const http = require("http");
@@ -34,8 +35,12 @@ if (process.env.NODE_ENV !== "production") {
 app.use("/api/auth", authRoutes);
 app.use("/api/invite-friend",authenticateUser, friendInvitationRoutes);
 app.use(express.static("./public"));
-app.use(express.json());
-app.use(fileUpload());
+app.use(
+  fileUpload({
+    limits: { fileSize: 5 * 1024 * 1024, files: 10 }, // 5 MB per file, 10 files per request
+    abortOnLimit: true, // reply 413 instead of saving a truncated file
+  })
+);
 app.use("/api/v1/company", companyRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/posts", authenticateUser, postRouter);
