@@ -104,7 +104,6 @@ const setCurrentPeerConnection = (peerConnection: any) => {
 let socket: Socket<ServerToClientEvents, ClientToServerEvents>;
 
 const SERVER_URL = process.env.REACT_APP_API_URL || "http://localhost:8080";
-// const SERVER_URL = "https://saliks-discord.herokuapp.com/";
 
 const connectWithSocketServer = (userDetails: UserDetails) => {
     socket = io(SERVER_URL, {

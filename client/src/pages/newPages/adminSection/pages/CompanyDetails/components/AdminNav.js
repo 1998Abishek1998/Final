@@ -56,7 +56,7 @@ const AdminNav = (props) => {
               textDecoration: 'none',
             }}
           >
-            Winklemedia
+            WinkleMedia
           </Typography>
 
           <Box sx={{ flexGrow: 1, display: { xs: 'flex', md: 'none' } }}>
@@ -116,7 +116,7 @@ const AdminNav = (props) => {
               textDecoration: 'none',
             }}
           >
-            Winklemedia
+            WinkleMedia
           </Typography>
           <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
             <Button
@@ -130,7 +130,7 @@ const AdminNav = (props) => {
           <Box sx={{ flexGrow: 0 }}>
             <Tooltip title="Open settings">
               <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                <Avatar alt="Remy Sharp" src="/static/images/avatar/2.jpg" />
+                <Avatar alt="Admin" src="/static/images/avatar/2.jpg" />
               </IconButton>
             </Tooltip>
             <Menu

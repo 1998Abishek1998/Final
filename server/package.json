@@ -1,13 +1,13 @@
 {
-  "name": "winkle-media-server",
+  "name": "winklemedia-server",
   "version": "1.0.0",
-  "description": "API and socket server for Winkle Media (company social network with chat and video calls)",
+  "description": "WinkleMedia API and socket server (company social network with chat and video calls)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js"
   },
-  "author": "1998Abishek1998",
+  "author": "Abishek Timsina (https://github.com/1998Abishek1998)",
   "license": "MIT",
   "dependencies": {
     "bcryptjs": "^2.4.3",

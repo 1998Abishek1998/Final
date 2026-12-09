@@ -1,11 +1,11 @@
-# Project Analysis — Company Social + Talkhouse Chat
+# WinkleMedia — Project Analysis
 
-A MERN app that mixes two things:
+WinkleMedia is a MERN app with two parts:
 
-1. **Talkhouse core** (forked from `saalikmubeen/talkhouse`): real-time 1:1 messaging, friend invitations, online status, typing indicator, and WebRTC audio/video calls with screen sharing.
-2. **Company social layer** (added on top): companies register and get approved by an admin, owners add employees, and employees share posts with images, likes and comments inside their company. A profanity filter checks posts.
+1. **Chat and calls**: real-time 1:1 messaging, friend invitations, online status, typing indicator, and WebRTC audio/video calls with screen sharing.
+2. **Company social layer**: companies register and get approved by an admin, owners add employees, and employees share posts with images, likes and comments inside their company. A profanity filter checks posts.
 
-> `README.md` still describes only the upstream Talkhouse project. This file describes the code as it is now.
+> Author: Abishek Timsina ([@1998Abishek1998](https://github.com/1998Abishek1998))
 
 ---
 
@@ -37,7 +37,7 @@ Final/
 │   │   ├── reducers/       Redux reducers
 │   │   ├── store/          Redux store
 │   │   ├── context/        React Context for posts/profile/company (appContext, reducer)
-│   │   ├── api/            axios instance + Talkhouse API calls
+│   │   ├── api/            axios instance + chat/friends API calls
 │   │   ├── socket/         socketConnection.ts, webRTC.ts
 │   │   ├── pages/
 │   │   │   ├── Dashboard/  Messenger, FriendsSideBar, AppBar, PostPage, post-edit
@@ -145,7 +145,7 @@ Socket connections are authenticated by `requireSocketAuth` (JWT).
 | `/auth/register` | Register |
 | `/company/register` | CompanyRegister |
 | `/owner/register/:Id` | RegisterOwner (from the approval email link) |
-| `/dashboard` | Talkhouse chat/video dashboard |
+| `/dashboard` | Chat and video dashboard |
 | `/user` (protected) | Post feed; `create/employee/:Id`, `postdetail/:id` |
 | `/profile/:id` (protected) | Profile |
 | `/admin-panel` (protected) | Admin: companies, users, posts, comments, invitations |
@@ -156,7 +156,7 @@ Socket connections are authenticated by `requireSocketAuth` (JWT).
 2. The admin (role 1) approves it in `/admin-panel`, and an email with an owner-registration link is sent.
 3. The owner registers (`/owner/register/:Id`) and creates employees.
 4. Employees post, like, comment and search profiles inside their company.
-5. Friends chat and call each other through the `/dashboard` Talkhouse features.
+5. Friends chat and call each other through the `/dashboard` features.
 
 ---
 
@@ -234,7 +234,7 @@ Done:
 - The typos are renamed: `postController.js` and the `/admin-panel` route.
 - Removed packages: `multer`, `datauri`, `cloudinary`, `moment`, `emoji-mart`, `emoji-picker-react` and `react-input-emoji` (no emoji library was imported anywhere).
 - Removed unused files: `DUMMY_MESSAGES.ts`, the inline dummy arrays, `fonts/example.html` and `style.css`, 25 unreferenced images, all 6 unused videos and 4 unused fonts.
-- `package.json` files are renamed to `winkle-media-server` and `winkle-media-client`, with author and MIT license. `LICENSE` keeps the upstream copyright, which MIT requires.
+- `package.json` files are renamed to `winklemedia-server` and `winklemedia-client`, with author and MIT license.
 - `moment` is replaced by `client/src/utils/timeAgo.js` (`Intl.RelativeTimeFormat`).
 - TypeScript is upgraded to 4.9.5 (the newest version `react-scripts` 5 accepts). `tsc --noEmit` and `npm run build` pass.
 
@@ -249,9 +249,9 @@ Open:
 - **Email**: forgot/reset password, email verification, and invite emails (`mailSender.js` already exists).
 - **Pagination** on `getposts` and comments.
 - **Notifications** over the socket for likes and comments.
-- **Group chat / group calls** (upstream TODO). simple-peer mesh works for up to about 4 people; use an SFU (mediasoup or LiveKit) beyond that.
+- **Group chat / group calls** simple-peer mesh works for up to about 4 people; use an SFU (mediasoup or LiveKit) beyond that.
 - **TURN server** (coturn). Without one, WebRTC calls fail behind strict NATs.
-- **Encrypt messages at rest** (upstream TODO).
+- **Encrypt messages at rest**.
 - **Tests**: none exist. Start with supertest for the auth and company approval routes.
 - **CI**: GitHub Action running lint, build and test.
 - **Rate limiting** (`express-rate-limit`) on login and register. **helmet** for security headers.

@@ -18,7 +18,7 @@ const Landing = () =>{
               <Link to="/auth/register">Get Started</Link>
             </li>
             <li className="logo">
-              <span className="circle-border">W</span> <span>WINKLE MEDIA</span>
+              <span className="circle-border">W</span> <span>WINKLEMEDIA</span>
             </li>
             <li >
               <Link to="/company/register">Register Company</Link>
@@ -26,8 +26,8 @@ const Landing = () =>{
           </ul>
         </nav>
         <div className="linear-background"></div>
-        <div className="XL-text">WINKLE MEDIA</div>
-        <div className="L-text">WINKLE MEDIA</div>
+        <div className="XL-text">WINKLEMEDIA</div>
+        <div className="L-text">WINKLEMEDIA</div>
 
         <div className="container-center">
           <div className="M-text">Connect to Peers</div>
