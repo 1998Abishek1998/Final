@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef }  from "react";
 import { styled } from "@mui/system";
 import MessagesHeader from "./Header";
-import DUMMY_MESSAGES from "./DUMMY_MESSAGES";
 import Message from "./Message";
 import { useAppSelector } from "../../../../store";
 import { fetchDirectChatHistory } from "../../../../socket/socketConnection";

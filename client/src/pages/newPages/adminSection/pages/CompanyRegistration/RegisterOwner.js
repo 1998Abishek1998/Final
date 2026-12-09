@@ -22,7 +22,7 @@ const RegisterOwner = () => {
     useEffect(() => {
       if (user) {
         setTimeout(() => {
-          if(user.role === 1) navigate('/admin-pannel')
+          if(user.role === 1) navigate('/admin-panel')
           else navigate("/user");
         }, 3000);
       }

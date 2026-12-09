@@ -8,7 +8,7 @@ const {
   UpdatePost,
   postDetail,
   deletePost
-} = require('../controllers/postContorller');
+} = require('../controllers/postController');
 
 router.route("/upload").post(postUpload);
 router.route("/getposts").get(getPosts);

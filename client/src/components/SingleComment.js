@@ -1,4 +1,4 @@
-import moment from "moment";
+import timeAgo from "../utils/timeAgo";
 import { BiDotsVerticalRounded } from "react-icons/bi";
 import { AiFillDelete, AiFillEdit } from "react-icons/ai";
 import { useState } from "react";
@@ -28,7 +28,7 @@ const SingleComment = ({ item,cmtDelete }) => {
           <span className="comment-username">{item.commentedBy.username}</span>
           <p className="comment-content">{item.content}</p>
         </div>
-        <p className="comment-time">{moment(item.createdAt).fromNow()}</p>
+        <p className="comment-time">{timeAgo(item.createdAt)}</p>
       </div>
       {user.username === item.commentedBy.username?
       

@@ -45,7 +45,7 @@ const AdminNav = (props) => {
             variant="h6"
             noWrap
             component="a"
-            href="/admin-pannel"
+            href="/admin-panel"
             sx={{
               mr: 2,
               display: { xs: 'none', md: 'flex' },
@@ -104,7 +104,7 @@ const AdminNav = (props) => {
             variant="h6"
             noWrap
             component="a"
-            href="/admin-pannel"
+            href="/admin-panel"
             sx={{
               mr: 2,
               display: { xs: 'flex', md: 'none' },

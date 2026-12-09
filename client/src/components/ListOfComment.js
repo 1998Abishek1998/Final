@@ -1,4 +1,4 @@
-import moment from "moment";
+import timeAgo from "../utils/timeAgo";
 const ListOfComment = ({list}) => {
 
     return (list.map((item)=>{
@@ -16,7 +16,7 @@ const ListOfComment = ({list}) => {
                 </span>
                 <p className="comment-content">{item.content}</p>
               </div>
-              <p className="comment-time">{moment(item.createdAt).fromNow()}</p>
+              <p className="comment-time">{timeAgo(item.createdAt)}</p>
             </div>
           </div>
         );

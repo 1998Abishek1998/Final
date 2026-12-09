@@ -54,7 +54,7 @@ Final/
 │   ├── socket/             socketServer.js, connectedUsers.js
 │   ├── socketControllers/  one handler per socket event
 │   ├── models/             Mongoose schemas
-│   ├── middlewares/        auth.js, requireAuth.js, requireSocketAuth.js, errors
+│   ├── middlewares/        auth.js, authorizeRoles.js, requireSocketAuth.js, errors
 │   ├── errors/             custom error classes
 │   └── utils/              checkPermissions, constants (bad words), mailSender
 ├── docker-compose.yml
@@ -69,7 +69,7 @@ Final/
 
 | Role | Meaning (from client code) |
 |---|---|
-| 1 | Super admin: redirected to `/admin-pannel` |
+| 1 | Super admin: redirected to `/admin-panel` |
 | 2 | Company owner: extra nav links, can create employees |
 | 3 | Employee / normal user (default) |
 | 4 | Defined in the enum but not used |
@@ -90,14 +90,11 @@ Final/
 
 ## REST API
 
-There are **two auth systems** mounted side by side.
+All auth goes through `/api/v1/auth`.
 
-### Talkhouse (`/api`)
+### Friends (`/api`)
 | Method | Path | Auth |
 |---|---|---|
-| POST | `/api/auth/register` | Joi |
-| POST | `/api/auth/login` | Joi |
-| GET | `/api/auth/test` | requireAuth |
 | POST | `/api/invite-friend/invite` | auth |
 | POST | `/api/invite-friend/accept` | auth |
 | POST | `/api/invite-friend/reject` | auth |
@@ -106,7 +103,7 @@ There are **two auth systems** mounted side by side.
 ### Company social (`/api/v1`)
 | Method | Path | Auth |
 |---|---|---|
-| POST | `/api/v1/auth/register`, `/login` | none |
+| POST | `/api/v1/auth/register`, `/login` | Joi |
 | POST | `/api/v1/company/addCompany` | none (public company registration) |
 | GET | `/api/v1/company/addCompany` | auth (list companies) |
 | PATCH | `/api/v1/company/verifyCompany/:Id` | auth |
@@ -151,12 +148,12 @@ Socket connections are authenticated by `requireSocketAuth` (JWT).
 | `/dashboard` | Talkhouse chat/video dashboard |
 | `/user` (protected) | Post feed; `create/employee/:Id`, `postdetail/:id` |
 | `/profile/:id` (protected) | Profile |
-| `/admin-pannel` (protected) | Admin: companies, users, posts, comments, invitations |
+| `/admin-panel` (protected) | Admin: companies, users, posts, comments, invitations |
 
 ## Main Flow
 
 1. A company registers (`/company/register`) and gets `Status: pending`.
-2. The admin (role 1) approves it in `/admin-pannel`, and an email with an owner-registration link is sent.
+2. The admin (role 1) approves it in `/admin-panel`, and an email with an owner-registration link is sent.
 3. The owner registers (`/owner/register/:Id`) and creates employees.
 4. Employees post, like, comment and search profiles inside their company.
 5. Friends chat and call each other through the `/dashboard` Talkhouse features.
@@ -218,7 +215,7 @@ Ordered by priority.
 8. **Ownership.** Only the author can update a post. Only the comment author or the post owner can delete a comment. Users can only update their own profile and only post into their own company. Only paths already on a post are accepted as kept images.
    Also fixed: `express-async-errors` is now loaded (thrown errors used to hang requests), the profanity filter now blocks the post (it used to continue) and ignores case, and socket auth no longer crashes when the token is missing.
 
-Remaining security items (not done yet): escape the regex in `searchProfile` (ReDoS), check the file type from its bytes instead of the client-sent `mimetype`, add `helmet` and `express-rate-limit`, and add the same checks to `/api/auth/register` if it stays.
+Remaining security items (not done yet): escape the regex in `searchProfile` (ReDoS), check the file type from its bytes instead of the client-sent `mimetype`, add `helmet` and `express-rate-limit`.
 
 ### 🟠 Bugs / config: fixed
 - The port mapping in both compose files is now `8080:8080`, matching the server.
@@ -232,14 +229,19 @@ Remaining security items (not done yet): escape the regex in `searchProfile` (Re
 Still open: the client renders image paths such as `/uploads/x.jpg` against its own origin (`:3000`), not the API. Prefix them with `REACT_APP_API_URL`, or proxy `/uploads` and `/posts` in nginx. Production containers need a volume (or Cloudinary/S3) for `public/`.
 
 ### 🟡 Code health
-- **Merge the two auth systems** (`auth.controller.js` + `authController.js`, `authRoute.js` + `authRoutes.js`, `auth.js` + `requireAuth.js`) into one `/api/v1/auth`.
-- **Use one state system.** Redux and Context are both used. Move the Context features into Redux Toolkit slices (RTK is already installed).
-- **Use one language.** Convert the remaining `.js` client files to `.tsx`. Upgrade TypeScript (`~4.1` is old).
-- Fix the typos `postContorller.js` and `admin-pannel`.
-- Remove unused dependencies: `multer`, `datauri`, `cloudinary` (unless you re-add it), and one of the two emoji pickers.
-- Remove `DUMMY_MESSAGES.ts`, `assets/fonts/example.html`, and duplicate images (`barcode.png`/`barcode1.png`, etc.).
-- `package.json` still says "discord-clone-backend" and names the upstream author. Update the name, author and license.
-- Replace `moment` with `dayjs` or `Intl` (smaller bundle).
+Done:
+- **One auth system.** `/api/auth` (`auth.controller.js`, `authRoutes.js`, `requireAuth.js`) is removed. Login and register go through `/api/v1/auth`, whose response also carries `userDetails` for the chat side. The client logs in once; `Dashboard` copies the context user into Redux. `api.ts` sends the stored `token`, which also fixes the friend invite calls that never sent a token.
+- The typos are renamed: `postController.js` and the `/admin-panel` route.
+- Removed packages: `multer`, `datauri`, `cloudinary`, `moment`, `emoji-mart`, `emoji-picker-react` and `react-input-emoji` (no emoji library was imported anywhere).
+- Removed unused files: `DUMMY_MESSAGES.ts`, the inline dummy arrays, `fonts/example.html` and `style.css`, 25 unreferenced images, all 6 unused videos and 4 unused fonts.
+- `package.json` files are renamed to `winkle-media-server` and `winkle-media-client`, with author and MIT license. `LICENSE` keeps the upstream copyright, which MIT requires.
+- `moment` is replaced by `client/src/utils/timeAgo.js` (`Intl.RelativeTimeFormat`).
+- TypeScript is upgraded to 4.9.5 (the newest version `react-scripts` 5 accepts). `tsc --noEmit` and `npm run build` pass.
+
+Open:
+- **One state system:** move the Context features (`context/appContext.js`, about 1,050 lines, used by 29 files) into Redux Toolkit slices.
+- **One language:** convert the remaining 71 `.js` client files to `.tsx`.
+- `@types/react` 16 does not match React 17. `Login.tsx` is not routed (dead code).
 
 ### 🟢 Features
 - **Profanity filter**: the current list is an exact-match token list (English + Nepali). Add case folding (`toLowerCase()`), leetspeak normalization, and apply it to comments and chat too.

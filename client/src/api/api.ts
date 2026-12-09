@@ -2,12 +2,10 @@ import axios from "axios";
 import {
     LoginArgs,
     AuthResponse,
-    RegisterArgs,
     inviteFriendArgs,
 } from "./types";
 
 const BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:8080"; 
-// const BASE_URL = "https://saliks-discord.herokuapp.com/";
 const api = axios.create({
 
     baseURL: BASE_URL
@@ -15,10 +13,9 @@ const api = axios.create({
 
 api.interceptors.request.use(
     (config) => {
-        const userDetails = localStorage.getItem("currentUser");
-
-        if (userDetails) {
-            const token = JSON.parse(userDetails).token;
+        // same token the rest of the app stores at login (context/appContext.js)
+        const token = localStorage.getItem("token");
+        if (token) {
             config.headers!["Authorization"] = `Bearer ${token}`;
         }
 
@@ -46,26 +43,9 @@ const checkForAuthorization = (error: any) => {
 
 export const login = async ({ email, password }: LoginArgs) => {
     try {
-        const res = await api.post<AuthResponse>("/api/auth/login", {
+        const res = await api.post<AuthResponse>("/api/v1/auth/login", {
             email,
             password,
-        });
-
-        return res.data;
-    } catch (err: any) {
-        return {
-            error: true,
-            message: err.response.data,
-        };
-    }
-};
-
-export const register = async ({ email, password, username }: RegisterArgs) => {
-    try {
-        const res = await api.post<AuthResponse>("/api/auth/register", {
-            email,
-            password,
-            username,
         });
 
         return res.data;

@@ -3,23 +3,6 @@ import { styled } from "@mui/system";
 import PendingInvitationsListItem from "./PendingInvitationsListItem";
 import { useAppSelector } from "../../../../store";
 
-const DUMMY_INVITATIONS = [
-  {
-    _id: "1",
-    senderId: {
-      username: "Mark",
-      email: "dummy@ad.com",
-    },
-  },
-  {
-    _id: "2",
-    senderId: {
-      username: "John",
-      email: "John@ad.com",
-    },
-  },
-];
-
 const MainContainer = styled("div")({
   width: "100%",
   height: "22%",
