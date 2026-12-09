@@ -14,7 +14,7 @@ const { setServerSocketInstance, getOnlineUsers } = require("./connectedUsers");
 const createSocketServer = (server) => {
     const io = socket(server, {
         cors: {
-            origin: ["http://localhost:3000","http://192.168.101.14:3000","http://192.168.1.75:3000"],
+            origin: (process.env.CLIENT_ORIGINS || "http://localhost:3000").split(",").map((o) => o.trim()),
             methods: ["GET", "POST"],
         },
     });

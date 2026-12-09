@@ -2,6 +2,7 @@ require("dotenv").config();
 require("express-async-errors"); // forward errors thrown in async handlers to errorHandlerMiddleware
 
 const express = require("express");
+const path = require("path");
 const http = require("http");
 const cors = require("cors");
 const mongoose = require("mongoose");
@@ -34,7 +35,7 @@ if (process.env.NODE_ENV !== "production") {
 // register the routes
 app.use("/api/auth", authRoutes);
 app.use("/api/invite-friend",authenticateUser, friendInvitationRoutes);
-app.use(express.static("./public"));
+app.use(express.static(path.join(__dirname, "public"))); // uploads live in public/uploads and public/posts
 app.use(
   fileUpload({
     limits: { fileSize: 5 * 1024 * 1024, files: 10 }, // 5 MB per file, 10 files per request

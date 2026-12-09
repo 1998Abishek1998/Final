@@ -172,12 +172,13 @@ Socket connections are authenticated by `requireSocketAuth` (JWT).
 | `JWT_SECRET`, `JWT_LIFETIME` | tokens |
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Gmail SMTP for nodemailer |
 | `PORT` | default `8080` |
+| `CLIENT_ORIGINS` | allowed socket origins, comma-separated |
 | `NODE_ENV` | `production` switches the DB URI and disables morgan |
 
 **Client**
 | Var | Use |
 |---|---|
-| `REACT_APP_MAIN_URL` | API host; the client calls `http://<host>:8080` |
+| `REACT_APP_API_URL` | Full API URL, e.g. `http://localhost:8080` |
 
 ---
 
@@ -191,13 +192,13 @@ cd server && npm install && npm run dev      # listens on :8080
 # client
 cd client && npm install && npm start        # :3000
 ```
-Set `REACT_APP_MAIN_URL` in `client/.env` to the server's host or IP. Add that origin to the socket CORS list in `server/socket/socketServer.js`.
+Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env`. Set `REACT_APP_API_URL` to the server URL and add the client's origin to `CLIENT_ORIGINS`.
 
 ### Docker
 ```bash
 docker-compose up --build
 ```
-⚠ The compose file maps port `5000:5000`, but the server listens on `8080`. Fix the mapping (`8080:8080`) or set `PORT=5000`.
+Docker reads secrets from `server/.env`. The API runs on `:8080` and the client on `:3000`.
 
 ---
 
@@ -219,14 +220,16 @@ Ordered by priority.
 
 Remaining security items (not done yet): escape the regex in `searchProfile` (ReDoS), check the file type from its bytes instead of the client-sent `mimetype`, add `helmet` and `express-rate-limit`, and add the same checks to `/api/auth/register` if it stays.
 
-### 🟠 Bugs / config
-- Port mismatch: compose `5000` vs server `8080`.
-- `setup.txt` Mongo URI typo: `.../ta;lkhouse` should be `.../talkhouse`.
-- Socket CORS uses hardcoded LAN IPs. Read them from env (`CLIENT_ORIGINS`).
-- The client hardcodes `http://` and `:8080`. Use a single `REACT_APP_API_URL`, or HTTPS breaks in production.
-- `express.json()` is registered twice in `server.js`.
-- `express.static("./public")` points to a folder that is not in the repo. Uploads go to disk and are lost on container rebuilds.
-- The default `profilePicture` is `/uploads/download.jpg`, but the repo file is `uploads/downloads.jpeg`.
+### 🟠 Bugs / config: fixed
+- The port mapping in both compose files is now `8080:8080`, matching the server.
+- The Mongo URI typo (`ta;lkhouse`) is fixed. That URI now lives in `server/.env`.
+- Socket CORS origins come from `CLIENT_ORIGINS` (comma-separated, default `http://localhost:3000`).
+- The client uses one variable, `REACT_APP_API_URL` (full URL, so `https://` works). `REACT_APP_MAIN_URL` is gone.
+- `express.json()` is registered once.
+- `server/public/{uploads,posts}` exist, and static files are served with an absolute path. User uploads are git-ignored. In Docker dev, the `./server:/app` bind mount keeps uploads on the host.
+- The default avatar was moved to `public/uploads/download.jpg`, the path the User model expects.
+
+Still open: the client renders image paths such as `/uploads/x.jpg` against its own origin (`:3000`), not the API. Prefix them with `REACT_APP_API_URL`, or proxy `/uploads` and `/posts` in nginx. Production containers need a volume (or Cloudinary/S3) for `public/`.
 
 ### 🟡 Code health
 - **Merge the two auth systems** (`auth.controller.js` + `authController.js`, `authRoute.js` + `authRoutes.js`, `auth.js` + `requireAuth.js`) into one `/api/v1/auth`.

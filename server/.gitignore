@@ -1,2 +1,7 @@
 node_modules
 .env
+# user uploads (keep the folders and the default avatar)
+public/uploads/*
+!public/uploads/download.jpg
+public/posts/*
+!public/posts/.gitkeep
