@@ -1,18 +1,15 @@
 const Post = require("../models/Post.js");
 const User = require("../models/User");
 
-const { BAD_REQUESTError } = require("../errors/index.js");
+const { BAD_REQUESTError, NotFoundError } = require("../errors/index.js");
 const { StatusCodes } = require("http-status-codes");
 const checkPermissions = require("../utils/checkPermissions.js");
 var natural = require('natural');
 
 var tokenizer = new natural.WordTokenizer();
-//const { fileURLToPath } = require("url");
-const path = require("path");
+const { saveImage, asArray } = require("../utils/saveImage");
 const CompanyRegistered = require("../models/CompanyRegistered.js");
 
-// const __filename = fileURLToPath(import.meta.url);
-//const __dirname = path.dirname(__filename);
 const negativeWords = [
   'muji',
   'machikni',
@@ -33,45 +30,41 @@ const negativeWords = [
   'rando'
 ]
 
+const containsFoulLanguage = (text) => {
+  const words = tokenizer.tokenize((text || "").toLowerCase());
+  return negativeWords.some((word) => words.includes(word));
+};
+
 const postUpload = async (req, res, next) => {
   const { location, description, companyId } = req.body;
   const userId = req.user.userId;
-  const imagelst = [];
 
-  const translatedDesc = tokenizer.tokenize(description)
-  const translatedLoc = tokenizer.tokenize(location)
-  const isnegativeLoc = negativeWords.filter(element => translatedLoc.includes(element));
-  const isnegativeDesc = negativeWords.filter(element => translatedDesc.includes(element));
-
-  if(isnegativeLoc.length > 0 || isnegativeDesc.length > 0) res.status(400).json({
-    status:'failed',
-    message: 'use of foul language. be careful '
-  })
-  if(!companyId) res.status(400).json({
-    status: 'failed',
-    message:'company not found'
-  })
-  
-  if(!description){
-    return res.status(400).json({ 
-      status:'400',
+  if (!description) {
+    return res.status(400).json({
+      status: '400',
       data: null,
-      message : 'Description must not be empty'
+      message: 'Description must not be empty'
     });
   }
-  if (req.files) {
-    const { images } = req.files;
-    for (let i = 0; i < images.length; i++) {
-      const postPath = images[i];
-      const src = `/posts/${images[i].name}`;
+  if (containsFoulLanguage(description) || containsFoulLanguage(location)) {
+    return res.status(400).json({
+      status: 'failed',
+      message: 'use of foul language. be careful '
+    });
+  }
 
-      const imagePath = path.join(
-        __dirname,
-        "../public/posts/" + `${images[i].name}`
-      );
-      await postPath.mv(imagePath);
-      imagelst.push(src);
-    }
+  // Users may only post into a company they belong to.
+  const user = await User.findById(userId).select("companyId");
+  if (!companyId || !user || !user.companyId.some((id) => id.toString() === companyId)) {
+    return res.status(400).json({
+      status: 'failed',
+      message: 'company not found'
+    });
+  }
+
+  const imagelst = [];
+  for (const image of asArray(req.files?.images)) {
+    imagelst.push(await saveImage(image, "posts"));
   }
 
   const post = await Post.create({
@@ -81,9 +74,6 @@ const postUpload = async (req, res, next) => {
     userid: userId,
     companyId: companyId
   });
-  if (!post) {
-    console.log("throw error");
-  }
   res.status(StatusCodes.CREATED).json({ post });
 };
 
@@ -140,91 +130,30 @@ const unlikePost = async (req, res) => {
 
 const UpdatePost = async (req, res) => {
   const { id: postId } = req.params;
-
   const { description, location, networkpath } = req.body;
 
-  const imagelst = [];
-  const newlist = [];
   const post = await Post.findOne({ _id: postId });
-  console.log(req.body);
-  console.log(req.files);
-
   if (!post) {
     throw new NotFoundError(`No post with id ${postId}`);
   }
 
-  if ((req.files === null) && (networkpath.length > 0)) {
-    console.log("new");
-    for (let i = 0; i < networkpath.length; i++) {
-      newlist.push(networkpath[i]);
-    }
-  } else if (req.files && networkpath) {
-    console.log("r and n");
-    const { filePath } = req.files;
+  checkPermissions(req.user, post.userid);
 
-    for (let i = 0; i < filePath.length; i++) {
-      const postPath = filePath[i];
-      const src = `/posts/${filePath[i].name}`;
-
-      const imagePath = path.join(
-        __dirname,
-        "../public/posts/" + `${filePath[i].name}`
-      );
-      await postPath.mv(imagePath);
-      newlist.push(src);
-    }
-    for (let i = 0; i < networkpath.length; i++) {
-      newlist.push(networkpath[i]);
-    }
-  } else if (
-    req.files.filePath.length > 0 &&
-    req.files !== null &&
-    !networkpath
-  ) {
-    console.log("rl");
-
-    const { filePath } = req.files;
-
-    for (let i = 0; i < filePath.length; i++) {
-      const postPath = filePath[i];
-      const src = `/posts/${filePath[i].name}`;
-
-      const imagePath = path.join(
-        __dirname,
-        "../public/posts/" + `${filePath[i].name}`
-      );
-      await postPath.mv(imagePath);
-      newlist.push(src);
-    }
-  } else if (req.files === null && networkpath.length > 0) {
-    console.log(" n");
-
-    for (let i = 0; i < networkpath.length; i++) {
-      newlist.push(networkpath[i]);
-    }
-  } else if (!networkpath) {
-    console.log("hello 2");
-
-    const profilePath = req.files.filePath;
-    const src = `/uploads/${profilePath.name}`;
-
-    const imagePath = path.join(
-      __dirname,
-      "../public/uploads/" + `${profilePath.name}`
-    );
-    await profilePath.mv(imagePath);
-    imagelst.push(src);
-  } else if (!req.files && !networkpath) {
-    throw new BAD_REQUESTError("Please Provide All Values");
-  } else {
-    console.log("hello8888");
+  if (containsFoulLanguage(description) || containsFoulLanguage(location)) {
+    throw new BAD_REQUESTError("use of foul language. be careful ");
   }
 
-  // check permissions
+  // networkpath = images the user kept. Only accept paths already on this post,
+  // so a client cannot point the post at arbitrary URLs.
+  const kept = asArray(networkpath).filter((p) => post.images.includes(p));
+  const uploaded = [];
+  for (const file of asArray(req.files?.filePath)) {
+    uploaded.push(await saveImage(file, "posts"));
+  }
 
   post.location = location;
   post.description = description;
-  post.images = newlist;
+  post.images = [...uploaded, ...kept];
 
   await post.save();
 
@@ -250,11 +179,8 @@ const deletePost = async (req, res) => {
   const post = await Post.findOne({ _id: postId });
 
   if (!post) {
-    throw new CustomError.NotFoundError(`No post with id : ${postId}`);
+    throw new NotFoundError(`No post with id : ${postId}`);
   }
-  console.log(req.user);
-  console.log(req.createdBy);
-
   checkPermissions(req.user, post.userid);
 
   await post.remove();

@@ -14,13 +14,8 @@ services:
             - /app/node_modules
         ports:
             - "5000:5000"
-        environment:
-            JWT_SECRET: somesecret123123@@@
-            MONGO_URI_DEV: mongodb+srv://merng:xycpgQgvbzSWfuHO@cluster0.v0veo.mongodb.net/test?retryWrites=true&w=majority
-            JWT_LIFETIME: 1d
-            EMAIL_HOST_PASSWORD: sypiakjdccarovqb
-            EMAIL_HOST_USER: uzamakiu@gmail.com
-            IP_HOST: 192.168.101.14
+        env_file:
+            - ./server/.env # secrets live here; see server/.env.example
         depends_on:
             - mongo-db
 

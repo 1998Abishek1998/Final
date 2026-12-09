@@ -1,111 +1,70 @@
 const { StatusCodes } = require("http-status-codes");
 const User = require("../models/User");
-const path = require("path");
-const multer = require('multer')
+const { saveImage } = require("../utils/saveImage");
 const { BAD_REQUESTError, UnAuthenticatedError } = require("../errors/index.js");
 const CompanyRegistered = require("../models/CompanyRegistered");
 
+const OWNER = 2;
+
+// Registers the owner of an approved company (link from the approval email).
+// The role is always set here: anything the client sends is ignored (and stripped by Joi).
 const register = async (req, res) => {
- 
-  const { name, location, email, password,username, companyId, role } = req.body;
-  if(!name || !username || !location || !email || !password || !companyId){
-    throw new BAD_REQUESTError("please provide all the values");
-  }
+  const { name, location, email, password, username, companyId } = req.body;
 
   const userAlreadyExists = await User.findOne({ email });
   if (userAlreadyExists) {
     throw new BAD_REQUESTError("Email already in use");
   }
 
-  if(email && companyId) {    
-    const emailVerified = await CompanyRegistered.findById(companyId)
-    
-    if(!emailVerified && !emailVerified.IsActive){
-      return res.status(404).json({
-        status: 'Failed',
-        message: 'The company is not registerd or verified yet'
-      })
-    }
-
-    await CompanyRegistered.findOneAndUpdate(
-      { _id: companyId },
-      {
-        $set: { Status: 'active' },
-      },
-      { new: true }
-    )
-
-  if (req.files) {
-    const profilePath = req.files.profilePicture;
-    const src = `/uploads/${profilePath.name}`;
-    const profilePicture = src || "hello";
-    
-    // const storage = multer.diskStorage({
-    //   destination: (req, file, cb) => {
-    //     cb(null,'../uploads')
-    //   },
-    //   filename: (req, file, cb) =>{
-    //     cb(null, Date.now() + path.extname(file.originalname))
-    //   }
-    // })
-    
-    // const upload = multer({ storage: storage})
-    
-    // upload.single('image')
-    
-    const user = await User.create({
-      name,
-      username,
-      location,
-      profilePicture,
-      email,
-      password,
-      role,
-      companyId
-    });  
-
-    const token = user.createJWT();
-    res.status(StatusCodes.CREATED).json({
-      user: {
-        email: user.email,
-        location: user.location,
-        profilePicture: user.profilePicture,
-        name: user.name,
-        username:user.username,
-        companyId: user.companyId,
-        Id: user._id,
-        
-      },
-      token,
-      location: user.location,
+  const company = await CompanyRegistered.findById(companyId);
+  if (!company || !company.IsActive) {
+    return res.status(404).json({
+      status: "Failed",
+      message: "The company is not registerd or verified yet",
     });
   }
-  else {
-    const user = await User.create({
-      name,
-      username,
-      location,
-      email,
-      password,
-      role,
-      companyId
-    });  
 
-    const token = user.createJWT();
-    res.status(StatusCodes.CREATED).json({
-      user: {
-        email: user.email,
-        location: user.location,
-        name: user.name,
-        username:user.username,
-        companyId: user.companyId,
-        role: user.role
-      },
-      token,
-      location: user.location,
+  // One owner per company: stops a leaked or guessed approval link from creating a second owner.
+  const ownerExists = await User.exists({ companyId, role: OWNER });
+  if (ownerExists) {
+    return res.status(409).json({
+      status: "Failed",
+      message: "This company already has an owner",
     });
-    }
   }
+
+  const profilePicture = req.files?.profilePicture
+    ? await saveImage(req.files.profilePicture, "uploads")
+    : undefined; // undefined lets the schema default apply
+
+  const user = await User.create({
+    name,
+    username,
+    location,
+    profilePicture,
+    email,
+    password,
+    role: OWNER,
+    companyId,
+  });
+
+  await CompanyRegistered.findByIdAndUpdate(companyId, { $set: { Status: "active" } });
+
+  const token = user.createJWT();
+  res.status(StatusCodes.CREATED).json({
+    user: {
+      email: user.email,
+      location: user.location,
+      profilePicture: user.profilePicture,
+      name: user.name,
+      username: user.username,
+      companyId: user.companyId,
+      role: user.role,
+      Id: user._id,
+    },
+    token,
+    location: user.location,
+  });
 };
 
 const login = async (req, res) => {
@@ -120,7 +79,7 @@ const login = async (req, res) => {
   const user = useremail?useremail:username;
   
   if (!user ) {
-    res.status(StatusCodes.NOT_FOUND).json({
+    return res.status(StatusCodes.NOT_FOUND).json({
       status:'failed',
       data: [],
       message: 'Invalid Credentials'
@@ -129,7 +88,7 @@ const login = async (req, res) => {
   const isPasswordCorrect = await user.comparePassword(password);
 
   if (!isPasswordCorrect) {
-    res.status(StatusCodes.BAD_REQUEST).json({
+    return res.status(StatusCodes.BAD_REQUEST).json({
       status:'failed',
       data: [],
       message: 'Please provide valid email or password'
