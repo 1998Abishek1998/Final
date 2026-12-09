@@ -8,7 +8,6 @@ const cors = require("cors");
 const mongoose = require("mongoose");
 const fileUpload = require("express-fileupload");
 
-const authRoutes = require("./routes/authRoutes");
 const friendInvitationRoutes = require("./routes/friendInvitationRoutes");
 const authRouter = require("./routes/authRoute.js");
 const postRouter = require("./routes/postRoute.js");
@@ -33,7 +32,6 @@ if (process.env.NODE_ENV !== "production") {
   app.use(morgan("dev"));
 }
 // register the routes
-app.use("/api/auth", authRoutes);
 app.use("/api/invite-friend",authenticateUser, friendInvitationRoutes);
 app.use(express.static(path.join(__dirname, "public"))); // uploads live in public/uploads and public/posts
 app.use(

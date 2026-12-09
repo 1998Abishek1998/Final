@@ -4,11 +4,9 @@ import Wrapper from '../assets/wrappers/RegisterPage'
 import {FormRow,Alert} from '../components'
 import { useAppContext } from '../context/appContext'
 
-import {useDispatch} from 'react-redux';
 
 //import backgroundbg from '../assets/videos/handtouch.mp4'
 import { Link, useNavigate } from 'react-router-dom'
-import { autoLogin, loginUser } from '../actions/authActions';
 
 const initialState ={
  
@@ -33,7 +31,6 @@ const initialState ={
 const Register = () => {
   const {setupUser,isLoading,showAlert,user} = useAppContext()
   const navigate = useNavigate();
-  const dispatch = useDispatch()
   const [values,setValues] = useState(initialState)
 
   useEffect(()=>{
@@ -42,9 +39,8 @@ const Register = () => {
 
   useEffect(() => {
     if (user) {
-      dispatch(autoLogin)
       setTimeout(() => {
-        if(user.role === 1) navigate('/admin-pannel')
+        if(user.role === 1) navigate('/admin-panel')
         else navigate("/user");
       }, 3000);
     }
@@ -78,7 +74,6 @@ const Register = () => {
     
 
     const currentUser = {name,email,password,location,profilePicture,username}
-    const credentials = { email, password}
  
  
 
@@ -89,7 +84,6 @@ const Register = () => {
         endPoint:'login',
         alertText:'Login Successful: Redirection...'
       })
-      dispatch(loginUser(credentials))
     }
     else{
       setupUser({

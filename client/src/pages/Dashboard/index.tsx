@@ -1,5 +1,7 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { actionTypes } from "../../actions/types";
 import { styled } from "@mui/system";
 import SideBar from "./SideBar/SideBar";
 import FriendsSideBar from "./FriendsSideBar/FriendsSideBar";
@@ -25,26 +27,29 @@ const Wrapper = styled("div")({
 
 const Dashboard = () => {
     const {user, token} = useAppContext()
-    const {videoChat: {localStream}} = useAppSelector((state) => {console.log(state) 
-        return state
-    });
+    const localStream = useAppSelector((state) => state.videoChat.localStream);
     const navigate = useNavigate();
+    const dispatch = useDispatch();
     
     useEffect(() => {
          if(user && token) {
-            let tempuserDetails = Object.assign({
-                email: user?.email,
-                token: token,
-                username: user?.username
-            })
+            // One login (POST /api/v1/auth/login) fills the context; mirror it into the
+            // Redux auth state that the chat and call components read.
+            const userDetails = {
+                _id: user._id || user.Id,
+                email: user.email,
+                token,
+                username: user.username,
+            };
+            dispatch({ type: actionTypes.authenticate, payload: userDetails });
             // connect to socket server
-            connectWithSocketServer(tempuserDetails as UserDetails);
+            connectWithSocketServer(userDetails as UserDetails);
         }else{
             navigate({
                 pathname:'/',
             })
         }
-    }, [user,token, navigate]);
+    }, [user, token, navigate, dispatch]);
 
 
     return (

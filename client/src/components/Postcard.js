@@ -5,7 +5,7 @@ import { BsBookmark } from "react-icons/bs";
 import Wrapper from "../assets/wrappers/PostCard";
 import irene from "../assets/images/irene.jpg";
 import ImageSlider from "./imageSlider";
-import moment from "moment";
+import timeAgo from "../utils/timeAgo";
 import React, { useState, useEffect } from "react";
 import { useAppContext } from "../context/appContext";
 import { FiEdit } from "react-icons/fi";
@@ -122,7 +122,7 @@ const PostCard = React.memo(({ item }) => {
               </Link>
               <small>
                 {item.location ? `${item.location} ,` : ''}
-                {moment(item.createdAt).fromNow()}
+                {timeAgo(item.createdAt)}
               </small>
             </div>
           </div>

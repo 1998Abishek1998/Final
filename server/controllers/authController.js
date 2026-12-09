@@ -64,6 +64,7 @@ const register = async (req, res) => {
     },
     token,
     location: user.location,
+    userDetails: { _id: user._id, email: user.email, token, username: user.username },
   });
 };
 
@@ -97,7 +98,13 @@ const login = async (req, res) => {
 
   const token = user.createJWT();
   user.password = undefined;
-  res.status(StatusCodes.OK).json({ user, token, location: user.location });
+  res.status(StatusCodes.OK).json({
+    user,
+    token,
+    location: user.location,
+    // shape used by the chat side (Redux auth state, socket connection)
+    userDetails: { _id: user._id, email: user.email, token, username: user.username },
+  });
 
   
 };

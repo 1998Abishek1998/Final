@@ -1,6 +1,6 @@
 import { Dispatch,  } from "redux";
-import {login, register} from "../api/api";
-import { LoginArgs, RegisterArgs } from "../api/types";
+import {login} from "../api/api";
+import { LoginArgs } from "../api/types";
 import { showAlert } from "./alertActions";
 import {actionTypes} from "./types";
 
@@ -28,33 +28,6 @@ export const loginUser = (credentials: LoginArgs) => {
     }
 } 
 
-
-
-export const registerUser = (credentials: RegisterArgs) => {
-    return async (dispatch: Dispatch) => {
-        const response = await register(credentials);
-
-        if ("error" in response) {
-            dispatch({
-                type: actionTypes.authError,
-                payload: response.message,
-            });
-
-            dispatch(showAlert(response.message));
-        } else {
-            localStorage.setItem(
-                "currentUser",
-                JSON.stringify(response.userDetails)
-            );
-            dispatch({
-                type: actionTypes.authenticate,
-                payload: response.userDetails,
-            });
-
-            dispatch(showAlert("Welcome to the Discord!"));
-        }
-    };
-}; 
 
 
 export const autoLogin = () => {

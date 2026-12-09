@@ -46,14 +46,14 @@ function App() {
                 <Route path="/" element={<Landing/>} />
                 <Route path="/company/registration" element={<Landing/>} />
                 <Route
-                  path='/admin-pannel'
+                  path='/admin-panel'
                   element={
                     <ProtectedRoute>
                       <Home/>
                     </ProtectedRoute>
                   }
                 >
-                  <Route path='/admin-pannel' element={<Home/>}/>
+                  <Route path='/admin-panel' element={<Home/>}/>
                 </Route>
               </Routes>
           </BrowserRouter>
